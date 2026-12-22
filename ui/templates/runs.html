@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="page-head"><h1>Cutting and processing</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/runs/new">Start a run</a>{{end}}</div></div>
+<form class="filters" method="get" action="/runs">{{input .D.F "q" "Number, room or note" "search"}}{{choose .D.F "kind" "Kind" .D.Kinds}}{{choose .D.F "status" "Status" .D.States}}{{input .D.F "from" "Started from" "date"}}{{input .D.F "to" "To" "date"}}<button type="submit">Show</button></form>
+{{template "runtable" .D.Rows}}{{pager .D.Pager}}{{end}}

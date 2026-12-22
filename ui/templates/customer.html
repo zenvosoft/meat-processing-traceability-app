@@ -1,0 +1,5 @@
+{{define "content"}}{{$x := .D}}
+<div class="page-head"><h1>{{$x.Label}}</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/customers/{{$x.ID}}/edit">Edit</a><a class="button" href="/shipments/new?customer={{$x.ID}}">Start a shipment</a>{{end}}</div></div>
+<section class="card"><dl class="facts"><dt>Address</dt><dd>{{$x.Address}} {{$x.Country}}</dd><dt>Phone for a recall</dt><dd>{{$x.Phone}}</dd>{{if not $x.Active}}<dt>Status</dt><dd>{{badge "muted" "Not in use"}}</dd>{{end}}</dl></section>
+<h2>Shipments</h2>{{template "shipmenttable" $x.Shipments}}
+{{template "history" $x.History}}{{end}}

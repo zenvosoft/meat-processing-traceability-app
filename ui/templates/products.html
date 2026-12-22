@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Products</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/products/new">Add a product</a>{{end}}</div></div>
+<form class="filters" method="get" action="/products">{{input .D.F "q" "Code, name or species" "search"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Species</th><th>Kind</th><th class="num">Shelf life, days</th><th class="num">Days from slaughter</th><th class="num">In stock, kg</th><th>Status</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Code}}</td><td>{{.Name}}</td><td>{{if .Species}}{{.Species}}{{else}}Any or mixed{{end}}</td><td>{{.Kind}}</td><td class="num">{{if .ShelfDays}}{{.ShelfDays}}{{else}}–{{end}}</td><td class="num">{{if .MaxAge}}at most {{.MaxAge}}{{else}}–{{end}}</td><td class="num">{{if .Lots}}<a href="/lots?product={{.ID}}">{{num .Stock}}</a>{{if .Held}}<br><span class="hint">{{num .Held}} on hold</span>{{end}}{{else}}0{{end}}</td><td>{{if .Active}}{{badge "good" "In use"}}{{else}}{{badge "muted" "Not in use"}}{{end}}</td><td>{{if can $ "supervisor"}}<a href="/products/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No products found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}{{end}}

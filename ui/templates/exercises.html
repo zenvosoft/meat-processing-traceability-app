@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Trace exercises</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/exercises/new">Start an exercise</a>{{end}}</div></div>
+<p class="hint">Take a code at random, find animals, suppliers and customers, count what is left in the store, and stop the clock.</p>
+<div class="table-wrap"><table><thead><tr><th>Exercise</th><th>Started</th><th>Code</th><th>Occasion</th><th>Time</th><th class="num">Accounted for</th><th class="num">Animals</th><th class="num">Customers</th><th>Result</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/exercises/{{.ID}}">{{.Number}}</a></td><td>{{datetime .StartedAt}}</td><td>{{.Code}}</td><td>{{.Reason}}</td><td>{{dur .Took}}</td>{{if .Open}}<td></td><td></td><td></td><td>{{badge "warn" "Running"}}</td>{{else}}<td class="num">{{pct .Accounted}}</td><td class="num">{{.Animals}}</td><td class="num">{{.Customers}}</td><td>{{if .InTime}}{{badge "good" "In time"}}{{else}}{{badge "bad" "Too slow"}}{{end}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="9" class="empty">No exercise done yet.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}{{end}}

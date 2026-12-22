@@ -1,0 +1,7 @@
+{{define "content"}}{{$s := .D}}
+<div class="page-head"><h1>{{$s.Label}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button ghost" href="/suppliers/{{$s.ID}}/edit">Edit</a>{{end}}{{if can $ "operator"}}{{if eq $s.Kind "plant"}}<a class="button ghost" href="/lots/new?supplier={{$s.ID}}">Book meat</a>{{else}}<a class="button ghost" href="/deliveries/new?supplier={{$s.ID}}">Book a delivery</a>{{end}}{{end}}<a class="button" href="/trace?q={{$s.Code}}">Trace</a></div></div>
+<div class="grid two"><section class="card"><dl class="facts"><dt>Kind</dt><dd>{{$s.KindText}}</dd><dt>Holding or approval number</dt><dd>{{$s.Holding}}</dd><dt>Country</dt><dd>{{$s.Country}}</dd>{{if $s.Phone}}<dt>Phone</dt><dd>{{$s.Phone}}</dd>{{end}}<dt>Approved until</dt><dd>{{date $s.ApprovedUntil}}{{if not $s.Active}} {{badge "muted" "Not in use"}}{{end}}</dd></dl></section>
+{{if ne $s.Kind "plant"}}<section class="card"><h2>All deliveries</h2><dl class="facts"><dt>Animals</dt><dd>{{$s.Stats.Heads}}, of which {{$s.Stats.Killed}} slaughtered</dd><dt>Condemned or died</dt><dd>{{$s.Stats.Condemned}} and {{$s.Stats.Dead}}, {{pct $s.Stats.LossPct}}</dd><dt>Average hot weight</dt><dd>{{num $s.Stats.Mean}} kg</dd><dt>Dressing</dt><dd>{{pct $s.Stats.Dressing}} of the live weight</dd></dl></section>{{end}}</div>
+{{if ne $s.Kind "plant"}}<h2>Deliveries</h2>{{template "deliverytable" $s.Deliveries}}{{end}}
+{{if $s.Received}}<h2>Meat</h2>{{template "lottable" $s.Received}}{{end}}
+{{template "history" $s.History}}{{end}}

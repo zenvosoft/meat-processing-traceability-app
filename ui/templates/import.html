@@ -1,0 +1,7 @@
+{{define "content"}}{{$id := .D.Delivery.ID}}
+<section class="card"><h1>Import animals into {{.D.Delivery.Number}}</h1><form method="post" action="/deliveries/{{$id}}/import" enctype="multipart/form-data">{{csrf $}}{{formerror .D.F}}
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv,text/plain"></div>
+{{textarea .D.F "data" "Or paste the lines, with the header line"}}
+<div class="actions"><button type="submit">Import</button><a class="button ghost" href="/deliveries/{{$id}}">Cancel</a></div></form></section>
+<section class="card"><h2>File format</h2><p>The first line names the columns: <code>tag,species,born_in,reared_in,heads,sex,born_on,live_kg,wait_until</code></p>
+<p class="hint">The first four are required. Species: Cattle, Pig, Sheep, Goat, Horse, Deer or Poultry. Sex: Female, Male or Castrated. Several countries of rearing are separated with a slash, as in FR/IT. Dates look like 2026-01-31, decimals use a point. The separator is a comma, a semicolon or a tab. If one line is wrong, nothing is imported.</p></section>{{end}}

@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="page-head"><h1>Deliveries of animals</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/deliveries/new">Book a delivery</a>{{end}}</div></div>
+<form class="filters" method="get" action="/deliveries">{{input .D.F "q" "Number, document, vehicle or supplier" "search"}}{{input .D.F "from" "Arrived from" "date"}}{{input .D.F "to" "To" "date"}}<button type="submit">Show</button></form>
+{{template "deliverytable" .D.Rows}}{{pager .D.Pager}}{{end}}

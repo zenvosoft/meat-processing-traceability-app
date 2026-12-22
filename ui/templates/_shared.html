@@ -1,0 +1,32 @@
+{{define "history"}}<section class="card no-print"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>{{end}}
+
+{{define "animaltable"}}<div class="table-wrap"><table>
+<thead><tr><th>Ear tag or mark</th><th>Animals</th><th>Born, reared</th><th>Supplier</th><th>Delivery</th><th>Carcass</th><th class="num">Hot, kg</th><th>Class</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/animals/{{.ID}}">{{.Tag}}</a></td><td>{{.Heads}} {{.Species}}</td><td>{{.BornIn}}{{if not .BornOn.IsZero}} {{date .BornOn}}{{end}}<br><span class="hint">{{.RearedIn}}</span></td><td><a href="/suppliers/{{.Supplier.ID}}">{{.Supplier.Name}}</a><br><span class="hint">{{.Supplier.Holding}}</span></td><td class="code"><a href="/deliveries/{{.Delivery.ID}}">{{.Delivery.Number}}</a><br><span class="hint">{{.Delivery.Document}}</span></td><td class="code">{{if .LotID}}<a href="/lots/{{.LotID}}">{{.CarcassNumber}}</a>{{else}}{{.CarcassNumber}}{{end}}</td><td class="num">{{if .HotKg}}{{num .HotKg}}{{end}}</td><td>{{.Grade}} {{.Fat}}</td><td>{{badge .StatusKind .StatusText}}{{if .Hold}} {{badge "bad" "On hold"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No animals found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "lottable"}}<div class="table-wrap"><table>
+<thead><tr><th>Lot</th><th>Meat</th><th>Origin</th><th>Made</th><th>Use by</th><th class="num">Made, kg</th><th class="num">In stock, kg</th><th>Place</th></tr></thead>
+<tbody>{{range .}}<tr{{if not .Stock}} class="past"{{end}}><td><a href="/lots/{{.ID}}">{{.Number}}</a>{{if .TheirLot}}<br><span class="hint">{{.TheirLot}}</span>{{end}}</td><td>{{.Name}}{{if .Tag}}<br><span class="hint">{{.Tag}}</span>{{end}}{{if .Hold}} {{badge "bad" "On hold"}}{{end}}</td><td>Born {{join .Origin.Born ", "}}<br><span class="hint">Slaughtered {{join .Origin.Slaughtered ", "}}</span></td><td class="code">{{date .MadeOn}}</td><td class="code">{{if not .UseBy.IsZero}}{{date .UseBy}}{{if .Warn}} {{if lt .DaysLeft 0}}{{badge "bad" "Over"}}{{else}}{{badge "warn" "Soon"}}{{end}}{{end}}{{end}}</td><td class="num">{{num .Kg}}</td><td class="num">{{num .Stock}}</td><td>{{.Place}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No lots found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "deliverytable"}}<div class="table-wrap"><table>
+<thead><tr><th>Delivery</th><th>Arrived</th><th>Supplier</th><th>Document</th><th>Vehicle</th><th class="num">Animals</th><th>Inspection</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/deliveries/{{.ID}}">{{.Number}}</a></td><td>{{datetime .ArrivedAt}}</td><td><a href="/suppliers/{{.SupplierID}}">{{.Supplier.Label}}</a></td><td>{{.Document}}</td><td>{{.Vehicle}}</td><td class="num">{{.Heads}}</td><td>{{if .Waiting}}{{badge "warn" (printf "%d to inspect" .Waiting)}}{{else if .Animals}}{{badge "good" "Done"}}{{else}}{{badge "muted" "No animals yet"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No deliveries found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "runtable"}}<div class="table-wrap"><table>
+<thead><tr><th>Run</th><th>Started</th><th>Kind</th><th>Room</th><th class="num">In, kg</th><th class="num">Out, kg</th><th class="num">Yield</th><th class="num">Waste, kg</th><th class="num">Missing</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/runs/{{.ID}}">{{.Number}}</a></td><td>{{datetime .StartedAt}}</td><td>{{.KindText}}</td><td>{{.Room}}</td><td class="num">{{num .Total}}</td><td class="num">{{num .Out}}</td><td class="num">{{pct .Yield}}</td><td class="num">{{num .WasteKg}}</td><td class="num">{{if eq .Status "closed"}}{{pct .MissingPct}}{{end}}</td><td>{{badge .StatusKind .StatusText}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No runs found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "shipmenttable"}}<div class="table-wrap"><table>
+<thead><tr><th>Shipment</th><th>Day</th><th>Customer</th><th>Order</th><th>Vehicle</th><th class="num">Lots</th><th class="num">Kg</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/shipments/{{.ID}}">{{.Number}}</a></td><td>{{date .Date}}</td><td><a href="/customers/{{.CustomerID}}">{{.Customer.Label}}</a></td><td>{{.Ref}}</td><td>{{.Vehicle}}</td><td class="num">{{len .Lines}}</td><td class="num">{{num .Kg}}</td><td>{{badge .StatusKind .StatusText}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No shipments found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "origin"}}<dt>Born in</dt><dd>{{join .Born ", "}}</dd><dt>Reared in</dt><dd>{{join .Reared ", "}}</dd><dt>Slaughtered in</dt><dd>{{join .Slaughtered ", "}}</dd>{{if .Cut}}<dt>Cut in</dt><dd>{{join .Cut ", "}}</dd>{{end}}{{end}}
+
+{{define "lotoptions"}}<option value="">Choose…</option>{{range .}}<option value="{{.ID}}">{{.Number}} {{.Name}}, {{num .Stock}} kg{{if .Place}}, {{.Place}}{{end}}{{if not .UseBy.IsZero}}, use by {{date .UseBy}}{{end}}</option>{{end}}{{end}}

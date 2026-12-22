@@ -1,0 +1,23 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Dashboard</h1></div>
+{{if not $d.Ready}}<div class="note">Start here: enter your plant numbers under <a href="/settings">Settings</a>, then add <a href="/suppliers">suppliers</a> and <a href="/products">products</a>.</div>{{end}}
+<form class="card scan inline" method="get" action="/trace"><div class="field grow"><label for="q">Trace a lot, ear tag, supplier, delivery or shipment</label><input id="q" name="q" type="search" maxlength="100" required></div><button type="submit">Trace</button></form>
+<div id="live" data-refresh="60">
+{{range $d.Running}}<div class="note warn">Trace exercise <a href="/exercises/{{.ID}}">{{.Number}}</a> is running since {{datetime .StartedAt}}.</div>{{end}}
+<div class="stats">
+<div class="stat"><strong>{{$d.Fit}}</strong><span>Animals fit for slaughter</span></div>
+<div class="stat{{if $d.Blocked}} warn{{end}}"><strong>{{len $d.Chiller}}</strong><span>Carcasses to release, {{$d.Blocked}} blocked</span></div>
+<div class="stat"><strong>{{num $d.Carcasses}}</strong><span>kg of released carcasses</span></div>
+<div class="stat"><strong>{{num $d.Meat}}</strong><span>kg of cuts and products</span></div>
+<div class="stat{{if $d.HeldKg}} bad{{end}}"><strong>{{num $d.HeldKg}}</strong><span>kg on hold in {{len $d.Holds}} lots</span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>To inspect before slaughter</h2>{{if $d.ToInspect}}<ul class="links">{{range $d.ToInspect}}<li><a href="/deliveries/{{.ID}}">{{.Number}}</a> {{.Supplier.Name}}, {{.Waiting}} open, arrived {{ago .ArrivedAt}}</li>{{end}}</ul>{{else}}<p class="empty">No animals are waiting.</p>{{end}}</section>
+<section class="card"><h2>In the chiller</h2>{{if $d.Chiller}}<ul class="links">{{range $d.Chiller}}<li><a href="/animals/{{.ID}}">{{.CarcassNumber}}</a> {{.Species}} {{.Tag}}, {{num .HotKg}} kg{{if .Hold}} {{badge "bad" "On hold"}}{{else if eq .Test "positive"}} {{badge "bad" "Test positive"}}{{end}}</li>{{end}}</ul>{{else}}<p class="empty">Every carcass is released.</p>{{end}}</section>
+<section class="card"><h2>Open runs</h2>{{if $d.Open}}<ul class="links">{{range $d.Open}}<li><a href="/runs/{{.ID}}">{{.Number}}</a> {{.KindText}} in {{.Room}}, {{num .In}} kg in, {{num .Out}} kg out</li>{{end}}</ul>{{else}}<p class="empty">No run is open.</p>{{end}}</section>
+<section class="card"><h2>Being loaded</h2>{{if $d.Loading}}<ul class="links">{{range $d.Loading}}<li><a href="/shipments/{{.ID}}">{{.Number}}</a> {{.Customer.Name}}, {{date .Date}}, {{num .Kg}} kg</li>{{end}}</ul>{{else}}<p class="empty">No shipment is open.</p>{{end}}</section>
+<section class="card"><h2>Use-by date within {{$d.Settings.WarnDays}} days</h2>{{if $d.Due}}<ul class="links">{{range $d.Due}}<li><a href="/lots/{{.ID}}">{{.Number}}</a> {{.Name}}, {{num .Stock}} kg, {{date .UseBy}}{{if lt .DaysLeft 0}} {{badge "bad" "Over"}}{{end}}</li>{{end}}</ul>{{else}}<p class="empty">Nothing is near its date.</p>{{end}}</section>
+<section class="card"><h2>On hold</h2>{{if $d.Holds}}<ul class="links">{{range $d.Holds}}<li><a href="/lots/{{.ID}}">{{.Number}}</a> {{.Name}}, {{num .Stock}} kg: {{.Hold}}</li>{{end}}</ul>{{else}}<p class="empty">No lot is on hold.</p>{{end}}</section>
+<section class="card"><h2>Supplier approvals to renew</h2>{{if $d.Expiring}}<ul class="links">{{range $d.Expiring}}<li><a href="/suppliers/{{.ID}}">{{.Label}}</a> until {{date .ApprovedUntil}}</li>{{end}}</ul>{{else}}<p class="empty">None within 30 days.</p>{{end}}</section>
+<section class="card"><h2>Last trace exercise</h2>{{if $d.Exercise.ID}}<p><a href="/exercises/{{$d.Exercise.ID}}">{{$d.Exercise.Number}}</a> on {{date $d.Exercise.StoppedAt}}: {{pct $d.Exercise.Accounted}} accounted for in {{dur $d.Exercise.Took}}.</p>{{else}}<p class="empty">Never done.</p>{{end}}</section>
+</div></div>{{end}}

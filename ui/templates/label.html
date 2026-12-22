@@ -1,0 +1,7 @@
+{{define "content"}}{{$l := .D}}
+<div class="page-head no-print"><h1>Label for {{$l.Number}}</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/lots/{{$l.ID}}">Back to the lot</a></div></div>
+{{if $l.Hold}}<div class="note bad no-print">This lot is on hold: {{$l.Hold}}</div>{{end}}
+<section class="label"><h2>{{$l.Name}}</h2><dl>{{template "origin" $l.Origin}}{{if not $l.UseBy.IsZero}}<dt>Use by</dt><dd>{{date $l.UseBy}}</dd>{{end}}{{if and (not $l.AnimalID) $l.Product.Storage}}<dt>Storage</dt><dd>{{$l.Product.Storage}}</dd>{{end}}<dt>Reference number</dt><dd>{{$l.Number}}</dd></dl>
+<svg viewBox="0 0 {{$l.Code.Width}} 30" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Barcode {{$l.Number}}">{{range $l.Code.Bars}}<rect x="{{.X}}" y="0" width="{{.W}}" height="30"/>{{end}}</svg><p class="number">{{$l.Number}}</p>
+<p>{{$l.Settings.Plant}}</p></section>
+<p class="hint no-print">The barcode is Code 128 with the lot number. Which details a label must carry, and in which words, is set by the food law of the country of sale. Have your label checked before you use it.</p>{{end}}

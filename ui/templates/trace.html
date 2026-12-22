@@ -1,0 +1,25 @@
+{{define "content"}}{{$t := .D}}
+<h1>Trace</h1>
+<form class="card scan" method="get" action="/trace"><div class="inline"><div class="field grow"><label for="q">Lot, supplier lot, ear tag, supplier, holding, delivery, document, run or shipment</label><input id="q" name="q" type="search" value="{{$t.Query}}" maxlength="100" required></div><button type="submit">Trace</button></div><p class="hint">Enter the code in full.</p></form>
+{{if $t.Query}}{{if not $t.Found}}<div class="note warn">Nothing in the records has the code {{$t.Query}}.</div>{{else}}
+<section class="card"><p class="answer">{{range $i, $s := $t.Sources}}{{if $i}}, {{end}}{{$s.Kind}} <a href="{{$s.Link}}">{{$s.Text}}</a>{{end}}</p></section>
+<div class="stats">
+<div class="stat"><strong>{{$t.Heads}}</strong><span>Animals behind it</span></div>
+<div class="stat"><strong>{{len $t.Suppliers}}</strong><span>Suppliers</span></div>
+<div class="stat"><strong>{{len $t.After}}</strong><span>Lots with this meat</span></div>
+<div class="stat{{if $t.Customers}} bad{{end}}"><strong>{{len $t.Customers}}</strong><span>Customers, {{num $t.Shipped}} kg</span></div>
+<div class="stat{{if $t.InStock}} warn{{end}}"><strong>{{num $t.InStock}}</strong><span>kg in stock, {{num $t.Held}} kg on hold</span></div>
+</div>
+{{if $t.Loading}}<div class="note warn">{{num $t.Loading}} kg are on a shipment that has not left.</div>{{end}}
+<div class="page-head"><h2>Customers to call</h2>{{if $t.Sales}}<div class="actions"><a class="button ghost" href="{{$t.Export}}">Export CSV</a><button class="ghost" type="button" data-print>Print</button></div>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Dispatched</th><th class="num">Shipments</th><th class="num">Kg</th><th class="num">Returned, kg</th><th class="num">Not returned, kg</th></tr></thead><tbody>
+{{range $t.Customers}}<tr><td><a href="/customers/{{.Customer.ID}}">{{.Customer.Label}}</a></td><td class="code">{{.Customer.Phone}}</td><td>{{date .First}}{{if gt .Shipments 1}} to {{date .Last}}{{end}}</td><td class="num">{{.Shipments}}</td><td class="num">{{num .Kg}}</td><td class="num">{{num .Returned}}</td><td class="num"><strong>{{num .Left}}</strong></td></tr>{{else}}<tr><td colspan="7" class="empty">No customer has received this meat.</td></tr>{{end}}</tbody></table></div>
+{{if $t.Sales}}<details><summary>Shipments line by line</summary><div class="table-wrap"><table><thead><tr><th>Shipment</th><th>Customer</th><th>Dispatched</th><th>Lot</th><th class="num">Kg</th><th>Status</th></tr></thead><tbody>{{range $t.Sales}}<tr><td><a href="/shipments/{{.Shipment.ID}}">{{.Shipment.Number}}</a></td><td>{{.Customer.Name}}</td><td>{{datetime .Shipment.DispatchedAt}}</td><td class="code"><a href="/lots/{{.LotID}}">{{.Lot.Number}}</a> {{.Lot.Name}}</td><td class="num">{{num .Kg}}</td><td>{{badge .Shipment.StatusKind .Shipment.StatusText}}</td></tr>{{end}}</tbody></table></div></details>{{end}}
+<h2>Animals and suppliers</h2>
+{{range $t.Suppliers}}<p><a href="/suppliers/{{.Supplier.ID}}">{{.Supplier.Label}}</a>, {{.Supplier.Holding}}: {{if .Animals}}{{.Animals}} {{if eq .Animals 1}}animal{{else}}animals{{end}}{{end}}{{if .Received}}{{num .Received}} kg of bought meat{{end}}</p>{{end}}
+{{template "animaltable" $t.Animals}}
+{{if $t.Before}}<h2>Lots that went into it</h2>{{template "lottable" $t.Before}}{{end}}
+<h2>Lots with this meat</h2><p class="hint">The lots found, and everything made of them. All lots of a run count, because the meat of a run is not kept apart.</p>
+{{template "lottable" $t.After}}
+{{if and (can $ "supervisor") (or $t.InStock $t.Loading $t.Waiting)}}<form class="card no-print" method="post" action="/trace/hold" data-confirm="Put everything found on hold?"><h2>Hold everything found</h2>{{csrf $}}<input type="hidden" name="q" value="{{$t.Query}}"><div class="inline"><div class="field grow"><label for="reason">Reason</label><input id="reason" name="reason" maxlength="200" required></div><button class="danger" type="submit">Hold</button></div><p class="hint">Applies to all lots in stock or being loaded, and to animals before their release.</p></form>{{end}}
+{{end}}{{end}}{{end}}
